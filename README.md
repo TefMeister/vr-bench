@@ -60,6 +60,34 @@ STEP 2 - By hand, if you build it yourself
      registers nothing; the plugin does that per run.
 
 
+"Unknown Publisher" and "Do you want to run this?"
+
+
+VR Bench is not signed with a paid certificate, so Windows may call it "Unknown Publisher", and PowerShell may ask
+before it runs install.ps1 from a downloaded zip. That is expected for a small free tool and it is safe to go on:
+choose Run (or right-click the zip, Properties, tick Unblock, then unzip again). Each release lists the files'
+SHA256 fingerprints in SHA256SUMS.txt if you want to check your download is the one published here.
+
+
+Taking it off
+
+
+VR Bench registers nothing when it is installed, and the plugin takes its OpenXR entry away again after every run,
+so removing it is deleting two folders:
+
+STEP 1 - Close any VR game and the OpenXR Simulator.
+
+STEP 2 - Delete these two folders (paste each into the Explorer address bar):
+
+2.1  %LOCALAPPDATA%\Programs\VRBench   (the layer itself)
+
+2.2  %LOCALAPPDATA%\VRBench   (its log, its on/off switch and the input file the plugin writes)
+
+STEP 3 - Only if a run was cut off by a crash: open regedit, go to
+     HKEY_CURRENT_USER\Software\Khronos\OpenXR\1\ApiLayers\Implicit and delete any value whose name ends in
+     vrbench_layer.json or vrbench_layer32.json. Nothing else of VR Bench's is anywhere on the PC.
+
+
 Requirements
 
 
