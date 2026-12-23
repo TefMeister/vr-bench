@@ -9,10 +9,11 @@ background while you get on with something else.
 When a real headset is worn, the same layer adds one thing: a button chord (both grips and the left
 trigger, held) that marks "look at this" and records where the hand or the gun was pointing.
 
-Status: being built (October 2026). The layer's newest build is on the Releases page (0.1.2: pretend hands,
-buttons and sticks from the file, a log line per hand saying why it is or is not moved, and since 0.1.2 the bare
-controller paths some games bind, such as Resident Evil Village's; nothing switched on by installing). The plugin half that drives it, and the
-"look at this" chord, are still being built, so there is nothing to use on its own yet.
+Status (2026-12-23): in regular use. The Lanes plugin drives it (`/lanes:bench`), and our VR mods are tested with it on
+the pretend headset. The layer's newest build is on the Releases page (0.1.2: pretend hands, buttons and sticks from
+the file, a log line per hand saying why it is or is not moved, and since 0.1.2 the bare controller paths some games
+bind, such as Resident Evil Village's; nothing switched on by installing). The "look at this" chord is still to come. The
+layer does nothing on its own: it needs the plugin.
 
 
 Description
