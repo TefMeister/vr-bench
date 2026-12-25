@@ -56,7 +56,8 @@ PFN_xrGetActionStatePose g_next_state_pose = nullptr;
 PFN_xrApplyHapticFeedback g_next_haptic = nullptr;
 XrInstance g_instance = XR_NULL_HANDLE;
 
-struct Binding { XrPath profile; std::string path; };
+const char* const kTouchProfile = "/interaction_profiles/oculus/touch_controller";
+struct Binding { XrPath profile; bool touch; std::string path; };
 struct Controller { XrSession session; XrAction action; XrPath subaction; XrPosef offset; };   // offset: poseInActionSpace
 struct Last { bool have = false; bool b = false; float f = 0; float vx = 0, vy = 0; unsigned changed_at_sync = 0; };
 
@@ -162,15 +163,8 @@ int hand_of_path(XrPath path) {
 const std::string* binding_for(XrAction action, int h) {
     auto it = g_bindings.find(action);
     if (it == g_bindings.end()) return nullptr;
-    const char* prefix = h == 0 ? "/user/hand/left/" : "/user/hand/right/";
-    const size_t n = std::strlen(prefix);
-    const std::string* any = nullptr;
-    for (const auto& b : it->second) {
-        if (b.path.compare(0, n, prefix) != 0) continue;
-        if (b.profile == g_profile[h]) return &b.path;
-        any = &b.path;
-    }
-    return any;
+    const Binding* b = vb::pick_binding(it->second, g_profile[h], h == 0 ? "/user/hand/left/" : "/user/hand/right/");
+    return b != nullptr ? &b->path : nullptr;
 }
 
 // the file's value for `action` asked with `subaction`: the asked hand, or either hand when none was asked
@@ -252,12 +246,16 @@ void zero_velocity(XrSpaceVelocity* v) { v->linearVelocity = {0, 0, 0}; v->angul
 XRAPI_ATTR XrResult XRAPI_CALL vbl_xrSuggestInteractionProfileBindings(XrInstance instance, const XrInteractionProfileSuggestedBinding* suggested) {
     const XrResult r = g_next_suggest_bindings(instance, suggested);
     if (XR_FAILED(r) || suggested == nullptr || suggested->suggestedBindings == nullptr || g_next_path_to_string == nullptr) return r;
+    char kind[XR_MAX_PATH_LENGTH]{};
+    uint32_t kind_n = 0;
+    const bool touch = XR_SUCCEEDED(g_next_path_to_string(instance, suggested->interactionProfile, XR_MAX_PATH_LENGTH, &kind_n, kind))
+                       && std::strcmp(kind, kTouchProfile) == 0;
     std::lock_guard _{g_mtx};
     for (uint32_t i = 0; i < suggested->countSuggestedBindings; ++i) {
         char text[XR_MAX_PATH_LENGTH]{};
         uint32_t n = 0;
         if (XR_FAILED(g_next_path_to_string(instance, suggested->suggestedBindings[i].binding, XR_MAX_PATH_LENGTH, &n, text))) continue;
-        g_bindings[suggested->suggestedBindings[i].action].push_back({suggested->interactionProfile, text});
+        g_bindings[suggested->suggestedBindings[i].action].push_back({suggested->interactionProfile, touch, text});
     }
     return r;
 }

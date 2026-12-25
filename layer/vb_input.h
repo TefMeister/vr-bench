@@ -278,6 +278,25 @@ inline float mix_float(Input::Mode m, bool live_active, float live, float file) 
     const float l = live_active ? live : 0.0f;
     return l > file ? l : file;
 }
+
+// Which of an action's bindings names the buttons of the hand `prefix` ("/user/hand/left/")? The one of the controller
+// kind in use; when no kind is in use (a real headset whose controllers sleep), the Oculus Touch one, whose names the
+// input file speaks; else the last one the game named. Lanes fault F-596, 2026-12-25: without the middle rule the last
+// kind answered, and on it the left hand had A and B, so X and Y never reached the game. Returns null when there is none.
+// Bindings: anything with .profile, .touch (is it the Oculus Touch kind?) and .path (a std::string).
+template <class Bindings, class Profile>
+const typename Bindings::value_type* pick_binding(const Bindings& all, Profile in_use, const char* prefix) {
+    const std::size_t n = std::strlen(prefix);
+    const typename Bindings::value_type *touch = nullptr, *any = nullptr;
+    for (const auto& b : all) {
+        if (b.path.compare(0, n, prefix) != 0) continue;
+        if (b.profile == in_use) return &b;
+        if (b.touch) touch = &b;
+        any = &b;
+    }
+    return touch != nullptr ? touch : any;
+}
+
 inline float clamp1(float v) { return v > 1.0f ? 1.0f : v < -1.0f ? -1.0f : v; }
 inline void mix_vec2(Input::Mode m, bool live_active, float lx, float ly, float fx, float fy, float& ox, float& oy) {
     if (m != Input::ADD) { ox = fx; oy = fy; return; }

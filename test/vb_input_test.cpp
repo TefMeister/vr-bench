@@ -3,6 +3,8 @@
 // Prints "N passed, M failed" and exits 1 on any failure.
 #include <cstdio>
 #include <cstring>
+#include <string>
+#include <vector>
 #include "vb_input.h"
 
 static int g_pass = 0, g_fail = 0;
@@ -135,6 +137,21 @@ static void add_mode_mixes_with_live() {
     CHECK(oy == -1.0f);
 }
 
+// F-596: a controller kind the game named last has A and B on the left hand too
+struct B { int profile; bool touch; std::string path; };
+static void picks_the_touch_names_when_no_kind_is_in_use() {
+    const std::vector<B> all = { {1, false, "/user/hand/left/input/menu/click"}, {2, true, "/user/hand/left/input/x/click"},
+                                 {2, true, "/user/hand/right/input/a/click"}, {3, false, "/user/hand/left/input/a/click"} };
+    const char* left = "/user/hand/left/";
+    CHECK(vb::pick_binding(all, 0, left)->path == "/user/hand/left/input/x/click");     // none in use: Touch, not the last
+    CHECK(vb::pick_binding(all, 3, left)->path == "/user/hand/left/input/a/click");     // the kind in use wins
+    CHECK(vb::pick_binding(all, 1, left)->path == "/user/hand/left/input/menu/click");
+    CHECK(vb::pick_binding(all, 0, "/user/hand/right/")->path == "/user/hand/right/input/a/click");
+    const std::vector<B> no_touch = { {1, false, "/user/hand/left/input/menu/click"}, {3, false, "/user/hand/left/input/a/click"} };
+    CHECK(vb::pick_binding(no_touch, 0, left)->path == "/user/hand/left/input/a/click"); // no Touch named: as before
+    CHECK(vb::pick_binding(no_touch, 0, "/user/hand/right/") == nullptr);
+}
+
 int main() {
     parses_v1();
     left_trigger_value();
@@ -149,6 +166,7 @@ int main() {
     float_binding_asked_as_button();
     set_mode_replaces_live();
     add_mode_mixes_with_live();
+    picks_the_touch_names_when_no_kind_is_in_use();
     std::printf("%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }
